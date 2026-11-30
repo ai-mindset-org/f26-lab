@@ -17,3 +17,9 @@
 {"t": 1796067488.116548, "kind": "denied", "icon": "✕", "name": "alex", "block": "footer", "text": "нет такого блока: номер вида B05, список – GET /api/lab26/blocks"}
 {"t": 1796067578.5901587, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B00", "text": "взял блок на 60 с"}
 {"t": 1796067579.4821312, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B00", "text": "{\"variant\": \"V1\"}"}
+{"t": 1796067641.0886474, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B01", "text": "взял блок на 60 с"}
+{"t": 1796067641.9927733, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B01", "text": "{\"variant\": \"V22\"}"}
+{"t": 1796067854.4644277, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B05", "text": "взял блок на 60 с"}
+{"t": 1796067855.3642843, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B05", "text": "{\"variant\": \"V1\"}"}
+{"t": 1796067910.2111175, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B02", "text": "взял блок на 60 с"}
+{"t": 1796067911.104677, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B02", "text": "{\"variant\": \"V21\"}"}
