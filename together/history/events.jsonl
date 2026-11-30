@@ -23,3 +23,12 @@
 {"t": 1796067855.3642843, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B05", "text": "{\"variant\": \"V1\"}"}
 {"t": 1796067910.2111175, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B02", "text": "взял блок на 60 с"}
 {"t": 1796067911.104677, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B02", "text": "{\"variant\": \"V21\"}"}
+{"t": 1796067964.8638992, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B04", "text": "взял блок на 60 с"}
+{"t": 1796067966.2384229, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B04", "text": "{\"variant\": \"V2\"}"}
+{"t": 1796068008.4765317, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B06", "text": "взял блок на 60 с"}
+{"t": 1796068009.377538, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B06", "text": "{\"variant\": \"V11\"}"}
+{"t": 1796068042.5977836, "kind": "block", "icon": "▣", "name": "alex", "block": "B00", "text": "{\"text\": {\"key\": \"hero.V1.ss3\", \"field\": \"ss3\", \"html\": \"декабрьская программа (Новый год!)\"}}"}
+{"t": 1796068052.1634128, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B10", "text": "взял блок на 60 с"}
+{"t": 1796068053.0621135, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B10", "text": "{\"variant\": \"V1\"}"}
+{"t": 1796068096.547504, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B11", "text": "взял блок на 60 с"}
+{"t": 1796068097.4406104, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B11", "text": "{\"variant\": \"V1\"}"}
