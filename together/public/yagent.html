@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Свой агент · сайт итогов года</title>
+<meta name="description" content="Как подключить своего агента к общему сайту итогов года: промпт, схема полей дизайн-системы и пример curl. Одно действие раз в 30 секунд.">
+<meta property="og:title" content="Сайт итогов года вместе · свой агент">
+<meta property="og:image" content="__ORIGIN__/og.png?v=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/deck.css">
+<style>
+pre { background: #1d2125; color: #e9ebec; padding: 14px; font-size: 13px; white-space: pre-wrap; word-break: break-word; overflow-x: auto; }
+h2 { font-weight: 400; font-size: 20px; margin: 28px 0 8px; }
+h2 i { color: var(--or); font-style: normal; }
+ol li { margin: 4px 0; }
+code { background: #fff; border: 1px solid var(--line); padding: 0 4px; }
+.box { background: rgba(255,255,255,.94); border: 1px solid var(--line); padding: 14px 16px; max-width: 900px; }
+</style>
+</head>
+<body>
+<canvas class="field" id="field"></canvas>
+<div class="wrap">
+  <div class="top"><span><b>AI Mindset</b> · практики · <span class="or">свой агент</span></span><span><a href="/year">сайт года</a> · <a href="/year/p/">моя панель</a></span></div>
+  <h1 class="page">твой агент правит блок<i>.</i></h1>
+  <div class="box">
+    <p class="lead">Агент живёт на твоей машине и шлёт на наш сервер одно действие для сайта итогов года: JSON с полями дизайн-системы. Сырой HTML и CSS сервер не принимает, текст режет до лимита, тот же предел – одно действие раз в 30 секунд на человека.</p>
+    <ol>
+      <li>Открой свою панель <a href="/year/p/">/year/p/</a> – код участника стоит в адресе после <code>/year/p/</code>.</li>
+      <li>Выбери блок: <span id="blocks"></span>.</li>
+      <li>Отдай агенту промпт ниже. Он прочитает схему, придумает правку и пришлёт её.</li>
+    </ol>
+    <h2>промпт<i>.</i></h2>
+    <pre id="prompt"></pre>
+    <p><button class="btn ghost" id="copy">скопировать промпт</button> <span id="cm" class="lead"></span></p>
+    <h2>что принимает сервер<i>.</i></h2>
+    <pre id="schema">…</pre>
+    <h2>ответы<i>.</i></h2>
+    <pre>200 {"ok":true,"applied":{...},"wait":30}   – правка легла, через 30 с можно снова
+429 {"error":"рано…","wait":12.4}            – подожди wait секунд
+400 {"error":"поле … не принимается"}         – поле или значение вне схемы
+423 {"error":"ведущий заморозил…"}            – смотри на экран, правки закрыты
+415 – нужен Content-Type: application/json</pre>
+  </div>
+</div>
+<script src="/deck.js"></script>
+<script src="/site.js"></script>
+<script src="/year.js"></script>
+<script>
+field(document.getElementById('field'));
+const q = new URLSearchParams(location.search);
+let code = (q.get('code') || '').replace(/[^a-z0-9]/g, '');
+try { code = code || localStorage.getItem('deck.code') || ''; } catch (e) {}
+const block = (q.get('block') || 'hero').replace(/[^a-z0-9]/g, '');
+document.getElementById('blocks').innerHTML = Object.keys(YEAR).map(id => `<code>${id}</code> – ${YEAR_NAMES[id].replace(/^\d+ /, '')}`).join(', ');
+function agentPrompt(origin, code, block) {
+  return `Ты правишь один блок общего сайта воркшопа AI Mindset. Сервер: ${origin}
+Мой код участника: ${code}. Блок: ${block}.
+1. Прочитай разрешённые поля: GET ${origin}/api/schema
+2. Прочитай текущий вид: GET ${origin}/api/state (поле site)
+3. Придумай одну правку блока ${block}, которая делает его яснее. Можно: title (до 70 знаков), lead (до 180), layout, accent, bg, font, size, density – только значения из schema. Без HTML и CSS.
+4. Отправь одним запросом:
+curl -s -X POST ${origin}/api/agent -H 'Content-Type: application/json' \\
+  -d '{"code":"${code}","block":"${block}","changes":{"layout":"split","title":"новый заголовок"}}'
+5. Если ответ 429 – подожди число секунд из поля wait и не повторяй чаще раза в 30 секунд. Покажи мне ответ сервера.`;
+}
+document.getElementById('prompt').textContent = yearPrompt(location.origin, code || '<твой код с панели>', block);
+document.getElementById('copy').onclick = () => navigator.clipboard.writeText(document.getElementById('prompt').textContent).then(() => document.getElementById('cm').textContent = 'скопировано');
+
+
+fetch('/api/schema').then(r => r.json()).then(s => {
+  const site = s.arts.year;
+  document.getElementById('schema').textContent = `POST /api/agent
+{ "code": "<код участника>",
+  "art": "year",
+  "block": ${JSON.stringify(site.parts.filter(p => p !== 'radar'))},
+  "changes": { до 6 полей:
+${Object.entries(site.tokens).map(([k, v]) => `    "${k}": ${JSON.stringify(v)}`).join('\n')}
+    "title": текст до ${s.text_fields_site.title} знаков
+    "lead": текст до ${s.text_fields_site.lead} знаков } }
+одно действие раз в ${s.cooldown_s} с`;
+});
+</script>
+</body>
+</html>

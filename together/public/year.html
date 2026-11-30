@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сайт итогов года вместе · AI Mindset</title>
+<meta name="description" content="Мини-лаба «мой 2026 {итоги}» в формате общего действия: участники правят блоки сайта и ставят точки на радар года, одно действие раз в 30 секунд, блок можно отдать агенту на сервере.">
+<link rel="canonical" href="__ORIGIN__/year">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Mindset">
+<meta property="og:title" content="Сайт итогов года вместе · мой 2026">
+<meta property="og:description" content="Общий сайт и общая дека: одно действие раз в 30 секунд, пауза, смотришь, что стало от твоего шага. AI Mindset · F26.">
+<meta property="og:url" content="__ORIGIN__/year">
+<meta property="og:image" content="__ORIGIN__/og.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Mindset · практика внимания · правим вместе">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Сайт итогов года вместе · мой 2026">
+<meta name="twitter:description" content="Общий сайт и общая дека: одно действие раз в 30 секунд со своей панели или через своего агента.">
+<meta name="twitter:image" content="__ORIGIN__/og.png?v=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/deck.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/year.css">
+<style>
+body { background: #f5f5f5; font-family: 'Plex', ui-monospace, monospace; }
+.bar { position: sticky; top: 0; z-index: 20; background: #111; color: #e9ebec; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 20px; font-size: 13px; }
+.bar a { color: #fff; }
+.bar .or { color: #ff6b70; }
+.lay { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; }
+.side { position: sticky; top: 40px; height: calc(100vh - 40px); overflow: auto; background: #f8f8f7; border-left: 2px solid #1d2125; padding: 14px 14px 140px; font-size: 12px; }
+.side h3 { font-size: 12px; font-weight: 400; color: #62686d; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .08em; }
+.side .f div { padding: 5px 0; border-bottom: 1px dotted #b8bcbf; line-height: 1.4; }
+.side .tm { color: #62686d; }
+.side em { color: #a85700; font-style: normal; }
+.ev .ic { display: inline-block; width: 18px; text-align: center; font-weight: 700; }
+.ev-denied .ic, .ev-denied em { color: #D92027; } .ev-lock .ic { color: #252DA6; } .ev-agent .ic { color: #FF8C00; } .ev-design .ic { color: #D92027; }
+.ag { background: #1d2125; color: #f39a1e; padding: 0 4px; font-size: 11px; }
+.side .join { background: #fff; border: 1px solid #1d2125; padding: 10px; margin-bottom: 14px; }
+.side .join b { color: #a85700; font-size: 15px; word-break: break-all; }
+.vbanner { background: #f39a1e; color: #1d2125; padding: 8px 20px; font-size: 14px; }
+@media (max-width: 900px) { .lay { grid-template-columns: 1fr; } .side { position: static; height: auto; border-left: 0; border-top: 2px solid #1d2125; } }
+</style>
+</head>
+<body>
+<div class="bar"><span><b>AI Mindset</b> · мой 2026 · <span class="or">сайт итогов года вместе</span></span><span id="st">…</span><span><a href="/year/agent">агент</a> · <a href="https://apps.aimindset.org/attention/one-line/" target="_blank" rel="noopener">практика «одна строка» ↗</a></span></div>
+<div id="vb"></div>
+<div class="lay">
+  <main class="ysite" id="site"></main>
+  <aside class="side">
+    <div class="join">участникам: своя панель<br><b id="plink">/year/p/</b><br><span class="tm"><span id="cdl">одно действие раз в 30 секунд</span>: вариант блока, свой текст, токен, точка на радаре, агент</span></div><div class="join" id="agq" style="display:none;border-color:#D92027"></div>
+    <h3>счёт · ◆ 3 · ▣ 2 · ✦ 2 · ⌧ 1 · ✕ −1</h3>
+    <div class="f" id="score" style="margin-bottom:14px"></div>
+    <h3>кто что поменял</h3>
+    <div class="f" id="feed"></div>
+  </aside>
+</div>
+<div class="practice" id="pr">
+  <div class="meta" id="prmeta"></div>
+  <div class="main" id="prmain"></div>
+  <div class="hint" id="prhint"></div>
+  <div class="rail" id="rail"></div>
+</div>
+<script src="/deck.js"></script>
+<script src="/site.js"></script>
+<script src="/year.js"></script>
+<script>
+const siteEl = document.getElementById('site');
+document.getElementById('plink').textContent = location.host + '/year/p/';
+const vm = location.pathname.match(/^\/year\/v\/(\d+)/);
+if (vm) {
+  fetch('/api/v/' + vm[1]).then(r => r.json()).then(v => {
+    document.getElementById('vb').innerHTML = `<div class="vbanner">версия ${vm[1]} · ${v.t ? new Date(v.t * 1000).toLocaleString('ru-RU') : 'исходная'} · действий ${v.actions || 0}${v.sha ? ' · git ' + v.sha.slice(0, 8) : ''} · <a href="/year">сайт сейчас</a></div>`;
+    if (v.year) renderYear(siteEl, v.year, []);
+  });
+  document.querySelector('.side').style.display = 'none';
+  document.querySelector('.lay').style.gridTemplateColumns = '1fr';
+} else {
+  let offset = 0, lastPhase = null, state = null, seen = null;
+  const timers = {};
+  live(s => {
+    offset = s.now - Date.now() / 1000;
+    state = s;
+    window.__off = offset; renderYear(siteEl, s.year, s.jobs, s.locks);
+    const run = s.jobs.filter(j => j.status === 'queued' || j.status === 'running');
+    const q = document.getElementById('agq'); q.style.display = run.length ? 'block' : 'none';
+    q.innerHTML = run.map(j => `${j.status === 'running' ? 'агент работает' : 'в очереди'}: ${esc(YEAR_NAMES[j.block])} – «${esc(j.ask)}»`).join('<br>');
+    document.getElementById('cdl').textContent = `одно действие раз в ${s.cooldown} секунд`;
+    const sa = s.actions.filter(a => a.art === 'year');
+    if (seen) sa.filter(a => !seen.has(a.id)).forEach(a => {
+      const els = a.scope === 'all' ? siteEl.querySelectorAll('.yb') : siteEl.querySelectorAll(`[data-id="${a.scope}"]`);
+      els.forEach(el => {
+        el.querySelector('.yb__who').innerHTML = `${esc(a.name)}${a.via === 'agent' ? ' через своего агента' : a.via === 'server-agent' ? ' через агента сервера' : ''}: ${changesLine(a)}`;
+        el.classList.add('hot');
+        clearTimeout(timers[el.dataset.id]); timers[el.dataset.id] = setTimeout(() => el.classList.remove('hot'), 3000);
+      });
+      if (a.scope !== 'all') { const el = siteEl.querySelector(`[data-id="${a.scope}"]`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
+    seen = new Set(sa.map(a => a.id));
+    const KIND = { design: 'поменял дизайн-систему', block: 'изменил блок', lock: 'поставил гейт', agent: 'агент сделал', denied: 'гейт не пустил', restore: 'вернул версию' };
+    document.getElementById('feed').innerHTML = s.events.slice(-60).reverse().map(e => `<div class="ev ev-${e.kind}"><span class="ic">${e.icon}</span> <span class="tm">${new Date(e.t * 1000).toTimeString().slice(0, 5)}</span> <b>${esc(e.name)}</b> · ${KIND[e.kind]}${e.block && e.block !== 'all' ? ' · ' + esc(YEAR_NAMES[e.block] || e.block) : ''}${e.kind === 'denied' || e.kind === 'restore' ? '<br><em>' + esc(e.text) + '</em>' : ''}</div>`).join('') || '<div class="tm">первое действие появится здесь</div>';
+    const sc = Object.entries(s.score).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    document.getElementById('score').innerHTML = sc.length ? sc.map(([n, v], i) => `<div><span class="tm">${i + 1}</span> <b>${esc(n)}</b> <span style="float:right">${v}</span></div>`).join('') : '<div class="tm">счёт появится с первым действием</div>';
+    document.getElementById('st').textContent = `${s.people.length} участников · действий ${s.actions.filter(a => !a.reverted).length}` + (s.frozen.year ? ' · сайт заморожен' : '') + (s.agent_on ? '' : ' · агент выкл') + (s.versions.length ? ` · версия ${s.versions.length}` : '');
+  });
+  setInterval(() => { if (state) renderYear(siteEl, state.year, state.jobs, state.locks); }, 1000);
+  setInterval(() => {
+    if (!state) return;
+    const pr = practiceAt(state, offset);
+    const box = document.getElementById('pr');
+    box.classList.toggle('on', !!pr && pr.el < pr.total + 20);
+    if (!pr) { lastPhase = null; return; }
+    if (lastPhase !== null && pr.id !== lastPhase && pr.el < pr.total + 2) bell();
+    lastPhase = pr.id;
+    document.getElementById('prmain').textContent = pr.main;
+    document.getElementById('prhint').textContent = pr.hint;
+    document.getElementById('prmeta').textContent = `{ ${pr.id === 'done' ? 'конец' : PTEXT[pr.id].name} } ${fmt(pr.el)} / ${fmt(pr.total)}`;
+    document.getElementById('rail').innerHTML = railHTML(state, pr);
+  }, 250);
+}
+</script>
+</body>
+</html>

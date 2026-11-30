@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя панель · правим вместе</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Правим сайт вместе · моя панель">
+<meta property="og:image" content="__ORIGIN__/og.png?v=1">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/deck.css">
+<link rel="stylesheet" href="/site.css">
+<style>
+.panel { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 24px; align-items: start; margin-top: 14px; }
+.box { background: rgba(255,255,255,.94); border: 1px solid var(--line); padding: 14px 16px; position: sticky; top: 12px; }
+.step { margin: 0 0 12px; }
+.step .lab { color: var(--mute); font-size: 12px; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 13px; border: 1px solid var(--line); background: #fff; padding: 6px 10px; cursor: pointer; color: var(--ink); }
+.chip[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.chip.col { width: 34px; height: 34px; padding: 0; }
+.chip.col[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--or); }
+.go { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.timer { font-size: 22px; }
+.timer.ready { color: var(--or); }
+.bar { height: 2px; background: var(--line); margin-top: 8px; }
+.bar i { display: block; height: 2px; background: var(--or); width: 0; }
+.msg { min-height: 20px; font-size: 13px; color: var(--mute); margin-top: 8px; }
+.mine { font-size: 12px; color: var(--mute); margin-top: 10px; }
+.name { max-width: 420px; margin-top: 30px; }
+.name input, .txt { font: inherit; font-size: 16px; padding: 10px; width: 100%; border: 1px solid var(--ink); margin: 6px 0 4px; }
+.cnt { font-size: 11px; color: var(--mute); text-align: right; }
+.pline { font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--line); margin-top: 8px; display: none; }
+.pline b { color: var(--or); font-weight: 400; }
+.agentbox { font-size: 12px; background: #1d2125; color: #e9ebec; padding: 10px; white-space: pre-wrap; word-break: break-all; }
+.prev .site { padding: 0; }
+.prev .blk__in { padding: 22px 18px; }
+@media (max-width: 760px) { .panel { grid-template-columns: 1fr; } .box { position: static; } }
+</style>
+</head>
+<body>
+<canvas class="field" id="field"></canvas>
+<div class="wrap">
+  <div class="top"><span><b>AI Mindset</b> · практики · <span class="or">моя панель</span></span><span><a href="/" target="_blank" rel="noopener">сайт ↗</a> · <a href="/deck" target="_blank" rel="noopener">дека ↗</a></span></div>
+  <div class="pline" id="pline"></div>
+  <div id="namebox" class="name" hidden>
+    <h1 class="page">как тебя подписать<i>?</i></h1>
+    <p class="lead">Имя увидят все в ленте «кто что поменял». Спрашиваем один раз.</p>
+    <input id="nm" maxlength="24" autocomplete="nickname" placeholder="имя">
+    <button class="btn" id="nmgo">войти</button>
+    <div class="msg" id="nmmsg"></div>
+  </div>
+  <div id="main" hidden>
+    <h1 class="page" id="hi">твоя панель<i>.</i></h1>
+    <div class="panel">
+      <div class="box">
+        <div class="step"><div class="lab">1 · что правим</div><div class="chips" id="art"></div></div>
+        <div class="step"><div class="lab">2 · где</div><div class="chips" id="scope"></div></div>
+        <div class="step"><div class="lab">3 · какое действие</div><div class="chips" id="kind"></div></div>
+        <div id="kindbox"></div>
+        <div class="go" id="gorow"><button class="btn or" id="act" disabled>сделать одно действие</button><span class="timer" id="timer">00:00</span></div>
+        <div class="bar"><i id="barf"></i></div>
+        <div class="msg" id="msg">одно действие раз в 30 секунд</div>
+        <div class="mine" id="mine"></div>
+      </div>
+      <div class="prev" id="prev"></div>
+    </div>
+  </div>
+</div>
+<script src="/deck.js"></script>
+<script src="/site.js"></script>
+<script>
+field(document.getElementById('field'));
+const pm = location.pathname.match(/^\/p\/([a-z0-9]{4,16})/);
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+if (!pm) {
+  const c = lsGet('deck.code');
+  if (c) location.replace('/p/' + c);
+  else fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(r => r.json()).then(j => { lsSet('deck.code', j.code); location.replace('/p/' + j.code); });
+} else {
+  const code = pm[1];
+  lsSet('deck.code', code);
+  let state = null, until = 0, offset = 0;
+  const sel = { art: 'site', scope: 'cover', kind: 'token', token: 'accent', value: null, field: 'title', text: '' };
+  const $ = id => document.getElementById(id);
+  const PART = (art, s) => s === 'all' ? (art === 'site' ? 'весь сайт' : 'вся дека') : (art === 'site' ? SITE_NAMES[s] : NAMES.slide[s]);
+  function post(u, b) { return fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json().then(j => ({ ok: r.ok, status: r.status, j }))); }
+  function kinds() { return sel.art === 'site' ? [['token', 'токен'], ['layout', 'раскладка'], ['text', 'текст блока'], ['agent', 'попросить агента']] : [['token', 'токен']]; }
+  function render() {
+    if (!state) return;
+    const A = state.arts[sel.art];
+    if (!kinds().some(k => k[0] === sel.kind)) sel.kind = 'token';
+    if ((sel.kind === 'text' || sel.kind === 'layout') && sel.scope === 'all') sel.scope = A.parts[0];
+    const tokList = Object.keys(A.tokens).filter(t => t !== 'layout');
+    if (!tokList.includes(sel.token)) sel.token = 'accent';
+    const art = state[sel.art];
+    const cur = Object.assign({}, art.all, sel.scope === 'all' ? {} : art.slides[sel.scope]);
+    $('art').innerHTML = [['site', 'сайт'], ['deck', 'дека']].map(([k, n]) => `<button class="chip" data-art="${k}" aria-pressed="${sel.art === k}">${n}</button>`).join('');
+    const scopes = (sel.kind === 'text' || sel.kind === 'layout' || sel.kind === 'agent') ? A.parts : ['all', ...A.parts];
+    $('scope').innerHTML = scopes.map(s => `<button class="chip" data-s="${s}" aria-pressed="${sel.scope === s}">${PART(sel.art, s)}</button>`).join('');
+    $('kind').innerHTML = kinds().map(([k, n]) => `<button class="chip" data-k="${k}" aria-pressed="${sel.kind === k}">${n}</button>`).join('');
+    let h = '';
+    if (sel.kind === 'token') {
+      h += `<div class="step"><div class="lab">что</div><div class="chips">${tokList.map(t => `<button class="chip" data-t="${t}" aria-pressed="${sel.token === t}">${NAMES.token[t]}</button>`).join('')}</div></div>`;
+      h += `<div class="step"><div class="lab">как</div><div class="chips">${A.tokens[sel.token].map(v => {
+        const now = cur[sel.token] === v;
+        if (sel.token === 'accent' || sel.token === 'bg') return `<button class="chip col" data-v="${v}" aria-pressed="${sel.value === v}" title="${v}${now ? ' · сейчас' : ''}" style="background:${v}">${now ? '•' : ''}</button>`;
+        return `<button class="chip" data-v="${esc(v)}" aria-pressed="${sel.value === v}">${esc(valueName(sel.token, v))}${now ? ' ·' : ''}</button>`;
+      }).join('')}</div></div>`;
+    } else if (sel.kind === 'layout') {
+      h += `<div class="step"><div class="lab">вариант раскладки</div><div class="chips">${A.tokens.layout.map(v => `<button class="chip" data-v="${v}" aria-pressed="${sel.value === v}">${NAMES.layout[v]}${cur.layout === v ? ' ·' : ''}</button>`).join('')}</div></div>`;
+    } else if (sel.kind === 'text') {
+      const lim = state.limits[sel.field];
+      h += `<div class="step"><div class="lab">поле</div><div class="chips">${[['title', 'заголовок'], ['lead', 'подпись']].map(([f, n]) => `<button class="chip" data-f="${f}" aria-pressed="${sel.field === f}">${n}</button>`).join('')}</div></div>`;
+      h += `<div class="step"><div class="lab">новый текст · только слова, до ${lim} знаков</div><textarea class="txt" id="txt" rows="2" maxlength="${lim}"></textarea><div class="cnt" id="cnt"></div></div>`;
+    } else if (sel.kind === 'agent') {
+      h += `<div class="step"><div class="lab">твой агент на твоей машине</div><div class="msg" style="color:var(--ink)">Скопируй промпт и отдай своему агенту (Claude Code, Codex). Он пришлёт одно действие на блок «${PART('site', sel.scope)}» – в рамках дизайн-системы, тот же предел 30 секунд.</div>
+        <div class="agentbox" id="ap"></div><p><button class="btn ghost" id="copy">скопировать промпт</button> <a href="/agent?code=${code}&block=${sel.scope}" target="_blank" rel="noopener">подробнее ↗</a></p></div>`;
+    }
+    const keepTxt = $('txt') ? $('txt').value : sel.text;
+    $('kindbox').innerHTML = h;
+    if ($('txt')) { $('txt').value = keepTxt; $('txt').oninput = () => { sel.text = $('txt').value; $('cnt').textContent = sel.text.length + ' / ' + state.limits[sel.field]; tick(); }; $('cnt').textContent = keepTxt.length + ' / ' + state.limits[sel.field]; }
+    if ($('ap')) { $('ap').textContent = agentPrompt(location.origin, code, sel.scope); $('copy').onclick = () => { navigator.clipboard.writeText($('ap').textContent).then(() => $('msg').textContent = 'промпт скопирован'); }; }
+    $('gorow').style.display = sel.kind === 'agent' ? 'none' : 'flex';
+    // превью: выбранный блок или кадр
+    const pv = $('prev');
+    if (pv.dataset.art !== sel.art) { pv.innerHTML = sel.art === 'site' ? '<div class="site" id="pvs"></div>' : '<div class="deck one" id="pvd"></div>'; pv.dataset.art = sel.art; }
+    if (sel.art === 'site') renderSite($('pvs'), state.site); else renderDeck($('pvd'), state.deck);
+    pv.querySelectorAll('[data-id]').forEach(el => el.style.display = (sel.scope === 'all' || el.dataset.id === sel.scope) ? '' : 'none');
+    tick();
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    if (b.dataset.art) { sel.art = b.dataset.art; sel.scope = sel.art === 'site' ? 'cover' : 'all'; sel.value = null; }
+    if (b.dataset.s) { sel.scope = b.dataset.s; sel.value = null; }
+    if (b.dataset.k) { sel.kind = b.dataset.k; sel.value = null; }
+    if (b.dataset.t) { sel.token = b.dataset.t; sel.value = null; }
+    if (b.dataset.f) { sel.field = b.dataset.f; }
+    if (b.dataset.v !== undefined) sel.value = b.dataset.v;
+    render();
+  });
+  function ready() {
+    if (sel.kind === 'text') return sel.text.trim().length > 0;
+    if (sel.kind === 'agent') return false;
+    return sel.value !== null;
+  }
+  function tick() {
+    const left = Math.max(0, until - Date.now() / 1000);
+    $('timer').textContent = left > 0 ? fmt(Math.ceil(left)) : 'можно';
+    $('timer').classList.toggle('ready', left <= 0);
+    $('barf').style.width = (left > 0 ? (1 - left / 30) * 100 : 100) + '%';
+    const fr = state && state.frozen[sel.art];
+    $('act').disabled = left > 0 || !ready() || !state || fr;
+    if (fr) $('msg').textContent = 'ведущий заморозил – смотри, что получилось';
+    else if ($('msg').textContent.includes('заморозил')) $('msg').textContent = 'снова открыто';
+    if (state) {
+      const pr = practiceAt(state, offset);
+      $('pline').style.display = pr && pr.id !== 'done' ? 'block' : 'none';
+      if (pr && pr.id !== 'done') $('pline').innerHTML = `<b>{ ${PTEXT[pr.id].name} }</b> ${esc(pr.main)} <span style="color:var(--mute)">– ${esc(pr.hint)}</span>`;
+    }
+  }
+  setInterval(tick, 250);
+  $('act').onclick = () => {
+    $('act').disabled = true;
+    let changes;
+    if (sel.kind === 'token') changes = { [sel.token]: sel.value };
+    else if (sel.kind === 'layout') changes = { layout: sel.value };
+    else changes = { [sel.field]: sel.text };
+    post('/api/act', { code, art: sel.art, scope: sel.scope, changes }).then(({ ok, j }) => {
+      if (ok) { until = Date.now() / 1000 + j.wait; $('msg').textContent = 'готово. теперь посмотри на общий экран'; sel.value = null; sel.text = ''; if ($('txt')) $('txt').value = ''; render(); loadMine(); }
+      else { if (j.wait) until = Date.now() / 1000 + j.wait; $('msg').textContent = j.error || 'не вышло'; }
+    });
+  };
+  function loadMine() {
+    fetch('/api/me/' + code).then(r => r.json()).then(m => {
+      if (!m.known || !m.name) { $('namebox').hidden = false; $('main').hidden = true; return; }
+      $('namebox').hidden = true; $('main').hidden = false;
+      $('hi').innerHTML = esc(m.name) + ', твоя панель<i>.</i>';
+      until = Math.max(until, Date.now() / 1000 + m.wait);
+      $('mine').innerHTML = m.mine.length ? 'твой слой: ' + m.mine.map(a => `${partName(a)} · ${changesLine(a)}${a.reverted ? ' (откат)' : ''}`).join(' / ') : 'твой слой пока пуст';
+    });
+  }
+  $('nmgo').onclick = () => {
+    const n = $('nm').value.trim(); if (!n) return;
+    post('/api/name', { code, name: n }).then(({ ok, j }) => ok ? loadMine() : ($('nmmsg').textContent = j.error));
+  };
+  $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') $('nmgo').click(); });
+  loadMine();
+  setInterval(loadMine, 10000);
+  let lastRev = -1;
+  live(s => { state = s; offset = s.now - Date.now() / 1000; if (s.rev !== lastRev) { lastRev = s.rev; if (document.activeElement && document.activeElement.id === 'txt') { if ($('pvs')) renderSite($('pvs'), s.site); if ($('pvd')) renderDeck($('pvd'), s.deck); } else render(); } });
+}
+// промпт для агента участника – тот же текст на /agent
+function agentPrompt(origin, code, block) {
+  return `Ты правишь один блок общего сайта воркшопа AI Mindset. Сервер: ${origin}
+Мой код участника: ${code}. Блок: ${block}.
+1. Прочитай разрешённые поля: GET ${origin}/api/schema
+2. Прочитай текущий вид: GET ${origin}/api/state (поле site)
+3. Придумай одну правку блока ${block}, которая делает его яснее. Можно: title (до 70 знаков), lead (до 180), layout, accent, bg, font, size, density – только значения из schema. Без HTML и CSS.
+4. Отправь одним запросом:
+curl -s -X POST ${origin}/api/agent -H 'Content-Type: application/json' \\
+  -d '{"code":"${code}","block":"${block}","changes":{"layout":"split","title":"новый заголовок"}}'
+5. Если ответ 429 – подожди число секунд из поля wait и не повторяй чаще раза в 30 секунд. Покажи мне ответ сервера.`;
+}
+</script>
+</body>
+</html>
