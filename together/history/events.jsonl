@@ -11,3 +11,9 @@
 {"t": 1796067155.9164953, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B02", "text": "{\"text\": {\"key\": \"radar.V1.title\", \"field\": \"title\", \"html\": \"VHS-радар 80-х: неон, синтвейв и кассета 2026\"}}"}
 {"t": 1796067218.9181342, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B01", "text": "взял блок на 60 с"}
 {"t": 1796067219.8072648, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B01", "text": "{\"text\": {\"key\": \"advent.V1.sub\", \"field\": \"sub\", \"html\": \"как в добром мультфильме Диснея: каждый день открываешь волшебное окошко замка, л"}
+{"t": 1796067365.1214921, "kind": "block", "icon": "▣", "name": "alex", "block": "B01", "text": "{\"variant\": \"V21\"}"}
+{"t": 1796067478.7056308, "kind": "lock", "icon": "⌧", "name": "alex", "block": "B00", "text": "взял блок на 60 с"}
+{"t": 1796067479.0098443, "kind": "denied", "icon": "✕", "name": "alex", "block": "B00", "text": "менять можно только variant или text одного поля"}
+{"t": 1796067488.116548, "kind": "denied", "icon": "✕", "name": "alex", "block": "footer", "text": "нет такого блока: номер вида B05, список – GET /api/lab26/blocks"}
+{"t": 1796067578.5901587, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B00", "text": "взял блок на 60 с"}
+{"t": 1796067579.4821312, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B00", "text": "{\"variant\": \"V1\"}"}
