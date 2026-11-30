@@ -1,0 +1,23 @@
+{
+ "all": {
+  "accent": "#D92027",
+  "bg": "#ffffff",
+  "font": "plex",
+  "size": "m",
+  "density": "normal",
+  "variant": "a"
+ },
+ "slides": {
+  "hero": {},
+  "radar": {},
+  "advent": {},
+  "months": {},
+  "meetings": {},
+  "how": {},
+  "voxel": {},
+  "conf": {},
+  "card": {},
+  "join": {}
+ },
+ "points": []
+}
