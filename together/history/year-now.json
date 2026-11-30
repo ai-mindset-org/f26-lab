@@ -10,6 +10,7 @@
  "slides": {
   "hero": {},
   "radar": {},
+  "slices": {},
   "advent": {},
   "months": {},
   "meetings": {},
@@ -19,5 +20,6 @@
   "card": {},
   "join": {}
  },
- "points": []
+ "points": [],
+ "shelf": []
 }
