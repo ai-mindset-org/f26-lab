@@ -1,0 +1,34 @@
+{"t": 1796066830.8397424, "kind": "block", "icon": "▣", "name": "alex", "block": "B00", "text": "{\"text\": {\"key\": \"hero.V12.h1\", \"field\": \"h1\", \"html\": \"радар года 2027\"}}"}
+{"t": 1796066942.2902849, "kind": "lock", "icon": "⌧", "name": "alex", "block": "B00", "text": "взял блок на 60 с"}
+{"t": 1796066942.5034301, "kind": "agent", "icon": "✦", "name": "alex", "block": "B00", "text": "{\"text\": {\"key\": \"hero.V12.figcap\", \"field\": \"figcap\", \"html\": \"24 окошка декабря: каждый день один маленький шаг, чтобы вспомнить свой год "}
+{"t": 1796066988.659211, "kind": "block", "icon": "▣", "name": "alex", "block": "B01", "text": "{\"variant\": \"V21\"}"}
+{"t": 1796067016.3705928, "kind": "lock", "icon": "⌧", "name": "alex", "block": "B00", "text": "взял блок на 60 с"}
+{"t": 1796067024.5402348, "kind": "agent", "icon": "✦", "name": "alex", "block": "B00", "text": "{\"text\": {\"key\": \"hero.V12.h1\", \"field\": \"h1\", \"html\": \"радар 2027\"}}"}
+{"t": 1796067068.3501425, "kind": "block", "icon": "▣", "name": "alex", "block": "B01", "text": "{\"variant\": \"V1\"}"}
+{"t": 1796067106.9175358, "kind": "lock", "icon": "⌧", "name": "alex", "block": "B01", "text": "взял блок на 60 с"}
+{"t": 1796067107.8505065, "kind": "agent", "icon": "✦", "name": "alex", "block": "B01", "text": "{\"text\": {\"key\": \"advent.V1.title\", \"field\": \"title\", \"html\": \"сказочный адвент: замок чудес Диснея\"}}"}
+{"t": 1796067155.0312994, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B02", "text": "взял блок на 60 с"}
+{"t": 1796067155.9164953, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B02", "text": "{\"text\": {\"key\": \"radar.V1.title\", \"field\": \"title\", \"html\": \"VHS-радар 80-х: неон, синтвейв и кассета 2026\"}}"}
+{"t": 1796067218.9181342, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B01", "text": "взял блок на 60 с"}
+{"t": 1796067219.8072648, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B01", "text": "{\"text\": {\"key\": \"advent.V1.sub\", \"field\": \"sub\", \"html\": \"как в добром мультфильме Диснея: каждый день открываешь волшебное окошко замка, л"}
+{"t": 1796067365.1214921, "kind": "block", "icon": "▣", "name": "alex", "block": "B01", "text": "{\"variant\": \"V21\"}"}
+{"t": 1796067478.7056308, "kind": "lock", "icon": "⌧", "name": "alex", "block": "B00", "text": "взял блок на 60 с"}
+{"t": 1796067479.0098443, "kind": "denied", "icon": "✕", "name": "alex", "block": "B00", "text": "менять можно только variant или text одного поля"}
+{"t": 1796067488.116548, "kind": "denied", "icon": "✕", "name": "alex", "block": "footer", "text": "нет такого блока: номер вида B05, список – GET /api/lab26/blocks"}
+{"t": 1796067578.5901587, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B00", "text": "взял блок на 60 с"}
+{"t": 1796067579.4821312, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B00", "text": "{\"variant\": \"V1\"}"}
+{"t": 1796067641.0886474, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B01", "text": "взял блок на 60 с"}
+{"t": 1796067641.9927733, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B01", "text": "{\"variant\": \"V22\"}"}
+{"t": 1796067854.4644277, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B05", "text": "взял блок на 60 с"}
+{"t": 1796067855.3642843, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B05", "text": "{\"variant\": \"V1\"}"}
+{"t": 1796067910.2111175, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B02", "text": "взял блок на 60 с"}
+{"t": 1796067911.104677, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B02", "text": "{\"variant\": \"V21\"}"}
+{"t": 1796067964.8638992, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B04", "text": "взял блок на 60 с"}
+{"t": 1796067966.2384229, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B04", "text": "{\"variant\": \"V2\"}"}
+{"t": 1796068008.4765317, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B06", "text": "взял блок на 60 с"}
+{"t": 1796068009.377538, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B06", "text": "{\"variant\": \"V11\"}"}
+{"t": 1796068042.5977836, "kind": "block", "icon": "▣", "name": "alex", "block": "B00", "text": "{\"text\": {\"key\": \"hero.V1.ss3\", \"field\": \"ss3\", \"html\": \"декабрьская программа (Новый год!)\"}}"}
+{"t": 1796068052.1634128, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B10", "text": "взял блок на 60 с"}
+{"t": 1796068053.0621135, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B10", "text": "{\"variant\": \"V1\"}"}
+{"t": 1796068096.547504, "kind": "lock", "icon": "⌧", "name": "Alex Vasiliev", "block": "B11", "text": "взял блок на 60 с"}
+{"t": 1796068097.4406104, "kind": "agent", "icon": "✦", "name": "Alex Vasiliev", "block": "B11", "text": "{\"variant\": \"V1\"}"}

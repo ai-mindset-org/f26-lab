@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Общая дека · AI Mindset</title>
+<meta name="description" content="Практика внимания для воркшопа F26: общая мини-дека, которую участники меняют по одному действию раз в 30 секунд. Каждый видит, что стало с общим артефактом.">
+<link rel="canonical" href="__ORIGIN__/deck">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Mindset">
+<meta property="og:title" content="Правим деку вместе · практика внимания">
+<meta property="og:description" content="Общая мини-дека: одно действие раз в 30 секунд, пауза, смотришь, что стало с общим артефактом. AI Mindset · F26.">
+<meta property="og:url" content="__ORIGIN__/">
+<meta property="og:image" content="__ORIGIN__/og.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Mindset · практика внимания · правим деку вместе">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Правим деку вместе · практика внимания">
+<meta name="twitter:description" content="Общая мини-дека: одно действие раз в 30 секунд, пауза, смотришь, что стало с общим артефактом.">
+<meta name="twitter:image" content="__ORIGIN__/og.png?v=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/deck.css">
+</head>
+<body>
+<canvas class="field" id="field"></canvas>
+<div class="wrap">
+  <div class="top"><span><b>AI Mindset</b> · практики · <span class="or">общая дека</span> · <a href="/">сайт</a></span><span id="st">…</span></div>
+  <h1 class="page" id="title">общая дека<i>.</i></h1>
+  <p class="lead" id="lead">Каждый участник меняет одну вещь раз в 30 секунд: цвет, фон, шрифт, размер, плотность, форму карточек или знак кадра. Изменения сразу ложатся сюда.</p>
+  <p id="joinrow"><a class="btn or" href="/p/" id="join">взять свою панель →</a></p>
+  <div class="deck" id="deck"></div>
+  <div class="feed" id="feedbox"><h3>кто что поменял</h3><div id="feed"></div></div>
+</div>
+<div class="practice" id="pr">
+  <div class="meta" id="prmeta"></div>
+  <div class="main" id="prmain"></div>
+  <div class="hint" id="prhint"></div>
+  <div class="rail" id="rail"></div>
+</div>
+<script src="/deck.js"></script>
+<script>
+const deckEl = document.getElementById('deck');
+const vm = location.pathname.match(/^\/deck\/v\/(\d+)/);
+field(document.getElementById('field'));
+if (vm) {
+  document.getElementById('title').innerHTML = 'версия ' + vm[1] + '<i>.</i>';
+  document.getElementById('joinrow').innerHTML = '<a class="btn ghost" href="/deck">← дека сейчас</a>';
+  fetch('/api/v/' + vm[1]).then(r => r.json()).then(v => {
+    if (!v.deck) { document.getElementById('lead').textContent = 'такой версии нет'; return; }
+    document.getElementById('lead').textContent = `зафиксировано ${v.t ? new Date(v.t * 1000).toLocaleString('ru-RU') : 'в начале'} · действий в версии: ${v.actions}` + (v.sha ? ` · git ${v.sha.slice(0, 8)}` : '');
+    renderDeck(deckEl, v.deck);
+    document.getElementById('feedbox').style.display = 'none';
+  });
+} else {
+  let offset = 0, lastPhase = null, lastRev = -1, state = null, lastIds = new Set();
+  live(s => {
+    offset = s.now - Date.now() / 1000;
+    state = s;
+    const da = s.actions.filter(a => a.art !== 'site'); s = Object.assign({}, s, { actions: da });
+    const names = [...new Set(da.filter(a => !a.reverted).map(a => a.name))];
+    renderDeck(deckEl, s.deck, { together: names.length ? names.join(' · ') : 'пока никто ничего не менял' });
+    s.actions.forEach(a => {
+      if (lastRev >= 0 && !lastIds.has(a.id)) {
+        (a.scope === 'all' ? deckEl.querySelectorAll('.slide') : deckEl.querySelectorAll(`[data-id="${a.scope}"]`)).forEach(el => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); });
+      }
+    });
+    lastIds = new Set(s.actions.map(a => a.id));
+    lastRev = s.rev;
+    document.getElementById('feed').innerHTML = s.actions.slice(-40).reverse().map(a => '<div>' + feedLine(a) + '</div>').join('') || '<div class="tm">лента пуста – первое действие появится здесь</div>';
+    document.getElementById('st').textContent = `${s.people.length} в деке · действий ${s.actions.filter(a => !a.reverted).length}` + (s.frozen.deck ? ' · заморожено' : '') + (s.versions.length ? ` · версия ${s.versions.length}` : '');
+    window.__rev = s.rev;
+  });
+  setInterval(() => {
+    if (!state) return;
+    const pr = practiceAt(state, offset);
+    const box = document.getElementById('pr');
+    box.classList.toggle('on', !!pr && pr.id !== 'done' || (pr && pr.el < pr.total + 20));
+    if (!pr) { lastPhase = null; return; }
+    if (lastPhase !== null && pr.id !== lastPhase && pr.el < pr.total + 2) bell();
+    lastPhase = pr.id;
+    document.getElementById('prmain').textContent = pr.main;
+    document.getElementById('prhint').textContent = pr.hint;
+    document.getElementById('prmeta').textContent = `{ ${pr.id === 'done' ? 'конец' : PTEXT[pr.id].name} } ${fmt(pr.el)} / ${fmt(pr.total)}`;
+    document.getElementById('rail').innerHTML = railHTML(state, pr);
+  }, 250);
+}
+</script>
+</body>
+</html>
