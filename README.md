@@ -53,3 +53,7 @@ dashboards/     system board: дашборд своей системы аген�
 ---
 
 AI Mindset · https://aimindset.org
+
+## Demo Day 07.12
+
+Показ за 10 минут: агент подключает LMS по MCP и собирает три слайда – [`demo-day/`](demo-day/).
