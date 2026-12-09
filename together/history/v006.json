@@ -1,0 +1,31 @@
+{
+ "n": 6,
+ "t": 1796067160.8702028,
+ "sha": "1a1ab9d8",
+ "actions": 7,
+ "year": {
+  "all": {
+   "accent": "#D92027",
+   "bg": "#ffffff",
+   "font": "plex",
+   "size": "m",
+   "density": "normal",
+   "variant": "a"
+  },
+  "slides": {
+   "hero": {},
+   "radar": {},
+   "slices": {},
+   "advent": {},
+   "months": {},
+   "meetings": {},
+   "how": {},
+   "voxel": {},
+   "conf": {},
+   "card": {},
+   "join": {}
+  },
+  "points": [],
+  "shelf": []
+ }
+}

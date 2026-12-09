@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ведущий · правим деку вместе</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/deck.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/year.css">
+<style>
+.grid { display: grid; grid-template-columns: 380px 1fr; gap: 22px; align-items: start; margin-top: 14px; }
+.box { background: rgba(255,255,255,.93); border: 1px solid var(--line); padding: 12px 14px; margin-bottom: 14px; }
+.box h3 { font-weight: 400; font-size: 13px; color: var(--mute); margin: 0 0 8px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+td { padding: 4px 4px; border-bottom: 1px dotted var(--line); vertical-align: top; }
+td.n { text-align: right; }
+.act { font-size: 12px; padding: 3px 0; border-bottom: 1px dotted var(--line); display: flex; justify-content: space-between; gap: 8px; }
+.rst { font: inherit; font-size: 11px; border: 1px solid #D92027; color: #D92027; background: #fff; cursor: pointer; padding: 1px 6px; }
+.act button { font: inherit; font-size: 11px; border: 1px solid var(--line); background: #fff; cursor: pointer; padding: 1px 6px; white-space: nowrap; }
+.act.rv { opacity: .45; }
+.big { font-size: 26px; }
+.live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--or); margin-right: 6px; }
+.lay { color: var(--mute); font-size: 11px; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<canvas class="field" id="field"></canvas>
+<div class="wrap">
+  <div class="top"><span><b>AI Mindset</b> · практики · <span class="or">ведущий</span></span><span><a href="/" target="_blank" rel="noopener">сайт ↗</a> · <a href="/deck" target="_blank" rel="noopener">дека ↗</a> · <a href="/p/" target="_blank" rel="noopener">панель участника ↗</a> · <a href="/agent" target="_blank" rel="noopener">агент ↗</a></span></div>
+  <div class="grid">
+    <div>
+      <div class="box"><h3>практика входа · сайт 2 мин · дека 4 мин · полная: <a href="https://apps.aimindset.org/attention/one-line/" target="_blank" rel="noopener">«одна строка» ↗</a></h3>
+        <div class="big" id="ph">не идёт</div><div class="lay" id="phh"></div>
+        <div class="rail" id="rail" style="margin:10px 0 12px"></div>
+        <div class="row"><button class="btn or" id="pstart">начать · сайт</button><button class="btn ghost" id="pstartd">начать · дека</button><button class="btn ghost" id="pnext">следующая фаза</button><button class="btn ghost" id="pstop">остановить</button></div>
+      </div>
+      <div class="box"><h3>сайт и дека</h3>
+        <div class="row"><button class="btn" id="freezes">заморозить сайт</button><button class="btn" id="freezed">заморозить деку</button><button class="btn ghost" id="commit">зафиксировать версию</button></div>
+        <div class="lay" id="dstat" style="margin-top:8px"></div>
+        <div id="vers" style="margin-top:8px;font-size:12px"></div>
+      </div>
+      <div class="box"><h3>сайт итогов года · <a href="/year" target="_blank" rel="noopener">/year ↗</a> · <a href="/year/p/" target="_blank" rel="noopener">панель ↗</a></h3>
+        <div class="row"><button class="btn" id="freezey">заморозить год</button><button class="btn" id="agentt">агент вкл</button><button class="btn ghost" id="resety">очистить год</button><button class="btn ghost" id="cdsw">тайминг 30 с</button></div>
+        <div class="lay" id="ystat" style="margin-top:8px"></div><div id="jobs" style="margin-top:8px;font-size:12px"></div>
+      </div>
+      <div class="box"><h3>участники · слои</h3><table id="people"></table></div>
+      <div class="box"><h3>действия · откат</h3><div id="acts"></div></div>
+      <div class="box"><h3>новый круг · перед очисткой пишется версия</h3><div class="row"><button class="btn ghost" id="resets">очистить сайт</button><button class="btn ghost" id="resetd">очистить деку</button></div></div>
+    </div>
+    <div><div class="site" id="site"></div><div class="deck one" id="deck" style="margin-top:18px"></div></div>
+  </div>
+</div>
+<script src="/deck.js"></script>
+<script src="/site.js"></script>
+<script src="/year.js"></script>
+<script>
+field(document.getElementById('field'));
+const key = location.pathname.split('/')[2];
+const $ = id => document.getElementById(id);
+let state = null, offset = 0;
+function cmd(c, b) { return fetch(`/api/host/${key}/${c}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then(r => r.json()).then(j => { refresh(); return j; }); }
+function draw(s) {
+  state = s; offset = s.now - Date.now() / 1000;
+  renderSite($('site'), s.site);
+  renderDeck($('deck'), s.deck, { together: [...new Set(s.actions.filter(a => !a.reverted && a.art !== 'site').map(a => a.name))].join(' · ') || 'пока никто ничего не менял' });
+  $('freezes').textContent = s.frozen.site ? 'разморозить сайт' : 'заморозить сайт'; $('freezes').className = s.frozen.site ? 'btn or' : 'btn';
+  $('freezey').textContent = s.frozen.year ? 'разморозить год' : 'заморозить год'; $('freezey').className = s.frozen.year ? 'btn or' : 'btn';
+  $('agentt').textContent = s.agent_on ? 'агент вкл · выключить' : 'агент выкл · включить'; $('agentt').className = s.agent_on ? 'btn' : 'btn or';
+  $('cdsw').textContent = 'тайминг ' + s.cooldown + ' с · сменить';
+  $('ystat').textContent = `задач агента ${s.agent.used} из ${s.agent.max} · точек на радаре ${(s.year.points || []).length}`;
+  $('jobs').innerHTML = s.jobs.slice().reverse().slice(0, 12).map(j => `<div>#${j.id} · ${esc(j.name)} · ${YEAR_NAMES[j.block]} · «${esc(j.ask)}» · <b>${{ queued: 'в очереди', running: 'в работе', done: 'готово', failed: 'не вышло' }[j.status]}</b>${j.error ? ' · ' + esc(j.error) : ''}</div>`).join('') || '<span class="lay">очередь пуста</span>';
+  $('freezed').textContent = s.frozen.deck ? 'разморозить деку' : 'заморозить деку'; $('freezed').className = s.frozen.deck ? 'btn or' : 'btn';
+  const live = s.actions.filter(a => !a.reverted).length;
+  $('dstat').textContent = `действий в деке ${live} · откатов ${s.actions.length - live} · сайт ${s.frozen.site ? 'заморожен' : 'открыт'} · дека ${s.frozen.deck ? 'заморожена' : 'открыта'} · сборка ${s.build}`;
+  $('vers').innerHTML = s.versions.slice().reverse().map(v => `<div><a href="/v/${v.n}" target="_blank" rel="noopener">v${v.n}</a> <a href="/deck/v/${v.n}" target="_blank" rel="noopener">дека</a> <a href="/year/v/${v.n}" target="_blank" rel="noopener">год</a> <button class="rst" data-n="${v.n}">вернуть год к v${v.n}</button> · ${new Date(v.t * 1000).toTimeString().slice(0, 5)} · ${v.actions} действий · ${v.sha}</div>`).join('') || '<span class="lay">версий пока нет – авто раз в 90 с при изменениях</span>';
+  const now = Date.now() / 1000 + offset;
+  $('people').innerHTML = s.people.sort((a, b) => b.count - a.count).map(p => {
+    const mine = s.actions.filter(a => a.code === p.code);
+    const ago = p.last ? Math.round(now - p.last) : null;
+    const lay = mine.slice(-4).map(a => `${partName(a)}: ${changesLine(a)}`).join(' / ');
+    return `<tr><td>${ago !== null && ago < 30 ? '<span class="live"></span>' : ''}${esc(p.name)}<div class="lay">${lay || 'слой пуст'}</div></td><td class="n">${p.count}</td><td class="n lay">${ago === null ? '–' : ago < 30 ? 'ждёт ' + (30 - ago) + ' с' : 'может'}</td></tr>`;
+  }).join('') || '<tr><td class="lay">пока никого</td></tr>';
+  $('acts').innerHTML = s.actions.slice(-60).reverse().map(a => `<div class="act ${a.reverted ? 'rv' : ''}"><span>${feedLine(a)}</span><button data-id="${a.id}">${a.reverted ? 'вернуть' : 'откатить'}</button></div>`).join('') || '<span class="lay">действий нет</span>';
+}
+function refresh() { return fetch(`/api/host/${key}/state`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(r => r.json()).then(draw); }
+// SSE несёт публичный вид без кодов; на каждое событие берём полный вид ведущего
+live(() => refresh());
+setInterval(refresh, 5000);
+$('acts').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) cmd('revert', { id: +b.dataset.id }); });
+$('freezes').onclick = () => cmd('freeze', { art: 'site', on: !state.frozen.site });
+$('cdsw').onclick = () => cmd('cooldown', { s: state.cooldown === 30 ? 60 : 30 });
+$('vers').addEventListener('click', e => { const b = e.target.closest('.rst'); if (b && confirm('вернуть сайт года к версии ' + b.dataset.n + '? будет новая версия, старые останутся')) cmd('restore', { n: +b.dataset.n }); });
+$('freezey').onclick = () => cmd('freeze', { art: 'year', on: !state.frozen.year });
+$('agentt').onclick = () => cmd('agent', { on: !state.agent_on });
+$('resety').onclick = () => { if (confirm('очистить сайт года и очередь агента? перед этим будет версия в git')) cmd('reset', { art: 'year', sure: 'да' }); };
+$('freezed').onclick = () => cmd('freeze', { art: 'deck', on: !state.frozen.deck });
+$('commit').onclick = () => cmd('commit').then(j => { $('dstat').textContent = j.n ? `версия v${j.n} записана в git` : 'изменений нет – версия не нужна'; });
+$('pstart').onclick = () => cmd('practice', { op: 'start', kind: 'site' });
+$('pstartd').onclick = () => cmd('practice', { op: 'start', kind: 'deck' });
+$('pnext').onclick = () => cmd('practice', { op: 'next' });
+$('pstop').onclick = () => cmd('practice', { op: 'stop' });
+$('resets').onclick = () => { if (confirm('очистить сайт? перед этим будет версия в git')) cmd('reset', { art: 'site', sure: 'да' }); };
+$('resetd').onclick = () => { if (confirm('очистить деку? перед этим будет версия в git')) cmd('reset', { art: 'deck', sure: 'да' }); };
+setInterval(() => {
+  if (!state) return;
+  const pr = practiceAt(state, offset);
+  $('rail').innerHTML = railHTML(state, pr);
+  $('ph').textContent = pr ? (pr.id === 'done' ? 'окончена' : PTEXT[pr.id].name + ' · ' + fmt(pr.el) + ' / ' + fmt(pr.total)) : 'не идёт';
+  $('phh').textContent = pr ? pr.main + ' – ' + pr.hint : 'начни, когда все открыли свои панели';
+}, 250);
+</script>
+</body>
+</html>

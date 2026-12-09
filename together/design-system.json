@@ -1,0 +1,225 @@
+{
+    "arts": {
+        "deck": {
+            "parts": [
+                "cover",
+                "three",
+                "forms",
+                "overlay",
+                "meanings",
+                "together"
+            ],
+            "tokens": {
+                "accent": [
+                    "#ff5a1f",
+                    "#ff8c00",
+                    "#e8b400",
+                    "#2fa84f",
+                    "#1f7aff",
+                    "#7a3cff",
+                    "#e0307a",
+                    "#111111"
+                ],
+                "bg": [
+                    "#ffffff",
+                    "#f4f1ea",
+                    "#eaf2ff",
+                    "#fff3e0",
+                    "#efe9ff",
+                    "#111111",
+                    "#0d2b26"
+                ],
+                "font": [
+                    "mono",
+                    "grotesk",
+                    "serif",
+                    "rounded",
+                    "condensed"
+                ],
+                "size": [
+                    "s",
+                    "m",
+                    "l",
+                    "xl"
+                ],
+                "density": [
+                    "tight",
+                    "normal",
+                    "airy"
+                ],
+                "shape": [
+                    "square",
+                    "soft",
+                    "pill",
+                    "bare",
+                    "ink"
+                ],
+                "emoji": [
+                    "",
+                    "◎",
+                    "✦",
+                    "☀",
+                    "🌱",
+                    "🔥",
+                    "🧭",
+                    "🪄",
+                    "🫧",
+                    "⚡"
+                ]
+            },
+            "base": {
+                "accent": "#ff8c00",
+                "bg": "#ffffff",
+                "font": "mono",
+                "size": "m",
+                "density": "normal",
+                "shape": "soft",
+                "emoji": ""
+            }
+        },
+        "site": {
+            "parts": [
+                "cover",
+                "three",
+                "map",
+                "practice",
+                "layer4",
+                "ipad",
+                "homework"
+            ],
+            "tokens": {
+                "accent": [
+                    "#f39a1e",
+                    "#e8532a",
+                    "#2f9e5b",
+                    "#2b6fd6",
+                    "#7a4bd1",
+                    "#d23c7a",
+                    "#1d2125"
+                ],
+                "bg": [
+                    "#f8f8f7",
+                    "#eeeeee",
+                    "#ffffff",
+                    "#fff3e0",
+                    "#eaf2ff",
+                    "#1d2125"
+                ],
+                "font": [
+                    "jetbrains",
+                    "sourcecode",
+                    "grotesk",
+                    "serif"
+                ],
+                "size": [
+                    "s",
+                    "m",
+                    "l",
+                    "xl"
+                ],
+                "density": [
+                    "tight",
+                    "normal",
+                    "airy"
+                ],
+                "layout": [
+                    "stack",
+                    "grid",
+                    "split",
+                    "band"
+                ]
+            },
+            "base": {
+                "accent": "#f39a1e",
+                "bg": "#f8f8f7",
+                "font": "jetbrains",
+                "size": "m",
+                "density": "normal",
+                "layout": "stack"
+            }
+        },
+        "year": {
+            "parts": [
+                "hero",
+                "radar",
+                "advent",
+                "months",
+                "meetings",
+                "how",
+                "voxel",
+                "conf",
+                "card",
+                "join"
+            ],
+            "tokens": {
+                "accent": [
+                    "#D92027",
+                    "#FF8C00",
+                    "#252DA6",
+                    "#111111"
+                ],
+                "bg": [
+                    "#ffffff",
+                    "#f5f5f5",
+                    "#fbfbfb",
+                    "#0a0a0a"
+                ],
+                "font": [
+                    "plex",
+                    "jetbrains",
+                    "grotesk",
+                    "serif"
+                ],
+                "size": [
+                    "s",
+                    "m",
+                    "l",
+                    "xl"
+                ],
+                "density": [
+                    "tight",
+                    "normal",
+                    "airy"
+                ],
+                "variant": [
+                    "a",
+                    "b",
+                    "c",
+                    "v"
+                ]
+            },
+            "base": {
+                "accent": "#D92027",
+                "bg": "#ffffff",
+                "font": "plex",
+                "size": "m",
+                "density": "normal",
+                "variant": "a"
+            }
+        }
+    },
+    "text_fields_site": {
+        "title": 70,
+        "lead": 180
+    },
+    "text_fields": {
+        "title": 70,
+        "lead": 180
+    },
+    "cooldown_s": 30,
+    "year_point": {
+        "spheres": [
+            "work",
+            "people",
+            "self",
+            "tails"
+        ],
+        "rings": [
+            "take",
+            "test",
+            "pause",
+            "drop"
+        ],
+        "line_max": 80
+    }
+}

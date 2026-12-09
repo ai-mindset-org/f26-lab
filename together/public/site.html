@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Правим сайт вместе · AI Mindset</title>
+<meta name="description" content="Практика воркшопа F26 W4: общий сайт из семи блоков, который правят участники. Одно действие раз в 30 секунд со своей панели или через своего агента, в рамках дизайн-системы лаб-сайтов AI Mindset.">
+<link rel="canonical" href="__ORIGIN__/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Mindset">
+<meta property="og:title" content="Правим сайт вместе · практика внимания">
+<meta property="og:description" content="Общий сайт и общая дека: одно действие раз в 30 секунд, пауза, смотришь, что стало от твоего шага. AI Mindset · F26.">
+<meta property="og:url" content="__ORIGIN__/">
+<meta property="og:image" content="__ORIGIN__/og.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Mindset · практика внимания · правим вместе">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Правим сайт вместе · практика внимания">
+<meta name="twitter:description" content="Общий сайт и общая дека: одно действие раз в 30 секунд со своей панели или через своего агента.">
+<meta name="twitter:image" content="__ORIGIN__/og.png?v=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/deck.css">
+<link rel="stylesheet" href="/site.css">
+<style>
+body { background: #eeeeee; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.bar { position: sticky; top: 0; z-index: 20; background: #1d2125; color: #e9ebec; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 20px; font-size: 13px; }
+.bar a { color: #fff; }
+.bar .or { color: #f39a1e; }
+.lay { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; }
+.side { position: sticky; top: 40px; height: calc(100vh - 40px); overflow: auto; background: #f8f8f7; border-left: 2px solid #1d2125; padding: 14px 14px 140px; font-size: 12px; }
+.side h3 { font-size: 12px; font-weight: 400; color: #62686d; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .08em; }
+.side .f div { padding: 5px 0; border-bottom: 1px dotted #b8bcbf; line-height: 1.4; }
+.side .tm { color: #62686d; }
+.side em { color: #a85700; font-style: normal; }
+.ag { background: #1d2125; color: #f39a1e; padding: 0 4px; font-size: 11px; }
+.side .join { background: #fff; border: 1px solid #1d2125; padding: 10px; margin-bottom: 14px; }
+.side .join b { color: #a85700; font-size: 15px; word-break: break-all; }
+.vbanner { background: #f39a1e; color: #1d2125; padding: 8px 20px; font-size: 14px; }
+@media (max-width: 900px) { .lay { grid-template-columns: 1fr; } .side { position: static; height: auto; border-left: 0; border-top: 2px solid #1d2125; } }
+</style>
+</head>
+<body>
+<div class="bar"><span><b>AI Mindset</b> · F26 · W4 · <span class="or">правим сайт вместе</span></span><span id="st">…</span><span><a href="/deck">дека</a> · <a href="/agent">агент</a> · <a href="https://apps.aimindset.org/attention/one-line/" target="_blank" rel="noopener">практика «одна строка» ↗</a></span></div>
+<div id="vb"></div>
+<div class="lay">
+  <main class="site" id="site"></main>
+  <aside class="side">
+    <div class="join">участникам: своя панель<br><b id="plink">/p/</b><br><span class="tm">одно действие раз в 30 секунд: токен, раскладка, текст блока или свой агент</span></div>
+    <h3>кто что поменял</h3>
+    <div class="f" id="feed"></div>
+  </aside>
+</div>
+<div class="practice" id="pr">
+  <div class="meta" id="prmeta"></div>
+  <div class="main" id="prmain"></div>
+  <div class="hint" id="prhint"></div>
+  <div class="rail" id="rail"></div>
+</div>
+<script src="/deck.js"></script>
+<script src="/site.js"></script>
+<script>
+const siteEl = document.getElementById('site');
+document.getElementById('plink').textContent = location.host + '/p/';
+const vm = location.pathname.match(/^\/v\/(\d+)/);
+if (vm) {
+  fetch('/api/v/' + vm[1]).then(r => r.json()).then(v => {
+    document.getElementById('vb').innerHTML = `<div class="vbanner">версия ${vm[1]} · ${v.t ? new Date(v.t * 1000).toLocaleString('ru-RU') : 'исходная'} · действий ${v.actions || 0}${v.sha ? ' · git ' + v.sha.slice(0, 8) : ''} · <a href="/">сайт сейчас</a> · <a href="/deck/v/${vm[1]}">дека этой версии</a></div>`;
+    if (v.site) renderSite(siteEl, v.site);
+  });
+  document.querySelector('.side').style.display = 'none';
+  document.querySelector('.lay').style.gridTemplateColumns = '1fr';
+} else {
+  let offset = 0, lastPhase = null, state = null, seen = null;
+  const timers = {};
+  live(s => {
+    offset = s.now - Date.now() / 1000;
+    state = s;
+    renderSite(siteEl, s.site);
+    const sa = s.actions.filter(a => a.art === 'site');
+    if (seen) sa.filter(a => !seen.has(a.id)).forEach(a => {
+      const els = a.scope === 'all' ? siteEl.querySelectorAll('.blk') : siteEl.querySelectorAll(`[data-id="${a.scope}"]`);
+      els.forEach(el => {
+        el.querySelector('.blk__who').innerHTML = `${esc(a.name)}${a.via === 'agent' ? ' через агента' : ''}: ${changesLine(a)}`;
+        el.classList.add('hot');
+        clearTimeout(timers[el.dataset.id]); timers[el.dataset.id] = setTimeout(() => el.classList.remove('hot'), 3000);
+      });
+      if (a.scope !== 'all') { const el = siteEl.querySelector(`[data-id="${a.scope}"]`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
+    seen = new Set(sa.map(a => a.id));
+    document.getElementById('feed').innerHTML = s.actions.slice(-60).reverse().map(a => '<div>' + feedLine(a) + '</div>').join('') || '<div class="tm">первое действие появится здесь</div>';
+    document.getElementById('st').textContent = `${s.people.length} участников · действий ${s.actions.filter(a => !a.reverted).length}` + (s.frozen.site ? ' · сайт заморожен' : '') + (s.versions.length ? ` · версия ${s.versions.length}` : '');
+  });
+  setInterval(() => {
+    if (!state) return;
+    const pr = practiceAt(state, offset);
+    const box = document.getElementById('pr');
+    box.classList.toggle('on', !!pr && pr.el < pr.total + 20);
+    if (!pr) { lastPhase = null; return; }
+    if (lastPhase !== null && pr.id !== lastPhase && pr.el < pr.total + 2) bell();
+    lastPhase = pr.id;
+    document.getElementById('prmain').textContent = pr.main;
+    document.getElementById('prhint').textContent = pr.hint;
+    document.getElementById('prmeta').textContent = `{ ${pr.id === 'done' ? 'конец' : PTEXT[pr.id].name} } ${fmt(pr.el)} / ${fmt(pr.total)}`;
+    document.getElementById('rail').innerHTML = railHTML(state, pr);
+  }, 250);
+}
+</script>
+</body>
+</html>
